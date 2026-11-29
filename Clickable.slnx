@@ -5,4 +5,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Clickable.Core.Tests/Clickable.Core.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Clickable.AssetGenerator/Clickable.AssetGenerator.csproj" />
+  </Folder>
 </Solution>
