@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Windows desktop application: keyboard hook, audio output, tray icon and settings window. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Only for System.Windows.Forms.NotifyIcon: WPF has no notification-area icon of its own. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Clickable</AssemblyName>
+    <RootNamespace>Clickable.App</RootNamespace>
+    <ApplicationIcon>Assets\Clickable.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Clickable.App.Program</StartupObject>
+    <!-- Source-generated P/Invoke ([LibraryImport]) and the hook's function pointer need unsafe code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Clickable plays pleasant keyboard sounds while you type.</Description>
+    <!--
+      WPF0001: Application.ThemeMode (Windows 11 Fluent theme) is marked experimental.
+      WFO0003: Windows Forms prefers DPI settings in code, but this is a WPF app; app.manifest is authoritative.
+    -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003;CA1515</NoWarn>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- App.xaml is compiled as a page because Program.Main controls start-up (single instance, self-test). -->
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" />
+    <ProjectReference Include="..\Clickable.Core\Clickable.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Clickable.ico" />
+    <Resource Include="Assets\Clickable.png" />
+    <!-- Sound profiles ship as loose files so they can be inspected and used as templates. -->
+    <Content Include="Assets\Sounds\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

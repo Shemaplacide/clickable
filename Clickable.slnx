@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Clickable.App/Clickable.App.csproj" />
     <Project Path="src/Clickable.Core/Clickable.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">

@@ -1,0 +1,362 @@
+<Window x:Class="Clickable.App.UI.MainWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="clr-namespace:Clickable.App.UI"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=ui:MainViewModel}"
+        Title="Clickable"
+        Icon="/Assets/Clickable.ico"
+        Width="760" Height="760" MinWidth="480" MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource AppFont}"
+        FontSize="14"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+  <Window.InputBindings>
+    <KeyBinding Key="P" Modifiers="Ctrl" Command="{Binding ToggleSoundsCommand}" />
+  </Window.InputBindings>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="24,20,24,12" MaxWidth="820">
+
+      <!-- Header: identity and the main on/off switch. -->
+      <Grid Margin="0,0,0,16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Image Source="/Assets/Clickable.png" Width="40" Height="40" Margin="0,0,14,0" VerticalAlignment="Center"
+               RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Clickable icon" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="Clickable" FontSize="24" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding StatusText}" Style="{StaticResource SecondaryTextStyle}" FontSize="13"
+                     AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+        <CheckBox Grid.Column="2" Style="{StaticResource SwitchStyle}" VerticalAlignment="Center" Margin="12,0,0,0"
+                  IsChecked="{Binding SoundsEnabled}" Content="_Keyboard sounds"
+                  AutomationProperties.Name="Keyboard sounds on or off"
+                  ToolTip="Turn keyboard sounds on or off (Ctrl+P in this window)" />
+      </Grid>
+
+      <!-- Audio warning, shown only when there is no output device. -->
+      <Border Background="{DynamicResource WarningBackgroundBrush}" CornerRadius="8" Padding="16,10" Margin="0,0,0,12">
+        <Border.Style>
+          <Style TargetType="Border">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding HasAudioStatus}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <TextBlock Text="{Binding AudioStatus}" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Assertive" />
+      </Border>
+
+      <!-- Sound: master volume and profile. -->
+      <Border Style="{StaticResource CardStyle}">
+        <StackPanel>
+          <TextBlock Text="Sound" Style="{StaticResource SectionTitleStyle}" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="150" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="52" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Label Content="Master _volume" Target="{Binding ElementName=MasterVolumeSlider}" Padding="0" VerticalAlignment="Center"
+                   Foreground="{DynamicResource PrimaryTextBrush}" />
+            <Slider x:Name="MasterVolumeSlider" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10"
+                    Value="{Binding MasterVolumePercent}" VerticalAlignment="Center" IsMoveToPointEnabled="True"
+                    AutomationProperties.Name="Master volume" />
+            <TextBlock Grid.Column="2" Text="{Binding MasterVolumePercent, StringFormat={}{0:0}%}" HorizontalAlignment="Right"
+                       Style="{StaticResource LabelTextStyle}" />
+
+            <Label Grid.Row="1" Content="Sound _profile" Target="{Binding ElementName=ProfileBox}" Padding="0" Margin="0,14,0,0"
+                   VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" />
+            <ComboBox x:Name="ProfileBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,14,0,0"
+                      ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" DisplayMemberPath="Name"
+                      AutomationProperties.Name="Sound profile" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0"
+                       Text="{Binding SelectedProfile.Description}" Style="{StaticResource SecondaryTextStyle}" />
+          </Grid>
+          <TextBlock Margin="0,12,0,0" Style="{StaticResource SecondaryTextStyle}"
+                     Text="Clickable only changes its own volume. Your Windows volume is never touched." />
+        </StackPanel>
+      </Border>
+
+      <!-- Keyboard test area. -->
+      <Border Style="{StaticResource CardStyle}">
+        <StackPanel>
+          <TextBlock Text="Try it" Style="{StaticResource SectionTitleStyle}" />
+          <Border x:Name="TestArea" Focusable="True" KeyboardNavigation.IsTabStop="True" Cursor="IBeam"
+                  CornerRadius="8" BorderThickness="2" Padding="14,12" Background="{DynamicResource WindowBackgroundBrush}"
+                  PreviewKeyDown="OnTestAreaKeyDown" MouseDown="OnTestAreaMouseDown"
+                  AutomationProperties.Name="Keyboard test area"
+                  AutomationProperties.HelpText="Press keys here to see which sound category each key uses. Nothing you type is kept. Press Tab to leave.">
+            <Border.Style>
+              <Style TargetType="Border">
+                <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+                <Style.Triggers>
+                  <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                  </Trigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <StackPanel>
+              <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,0,0,10"
+                         Text="Click here, then press keys. Matching tiles light up. Nothing you type is shown or kept. Press Tab to move on." />
+              <ItemsControl ItemsSource="{Binding KeyTiles}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type ui:KeyTileViewModel}">
+                    <Border x:Name="Tile" Style="{StaticResource KeyTileStyle}" AutomationProperties.Name="{Binding AccessibleName}">
+                      <TextBlock x:Name="TileText" Text="{Binding Label}" HorizontalAlignment="Center" FontSize="13"
+                                 Foreground="{DynamicResource PrimaryTextBrush}" />
+                    </Border>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding IsLit}" Value="True">
+                        <Setter TargetName="Tile" Property="Background" Value="{DynamicResource TileLitBrush}" />
+                        <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource TileLitBrush}" />
+                        <Setter TargetName="TileText" Property="Foreground" Value="{DynamicResource TileLitTextBrush}" />
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{Binding CapsLockState}" Style="{StaticResource SecondaryTextStyle}" Margin="0,4,0,0" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Per-category mapping (advanced, collapsed by default). -->
+      <Expander Margin="0,0,0,12" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Sound mapping">
+        <Expander.Header>
+          <StackPanel>
+            <TextBlock Text="Sound mapping" FontSize="16" FontWeight="SemiBold" />
+            <TextBlock Text="Preview, adjust or mute each kind of key" Style="{StaticResource SecondaryTextStyle}" />
+          </StackPanel>
+        </Expander.Header>
+        <ItemsControl ItemsSource="{Binding Categories}" Margin="0,8,0,0" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type ui:CategoryViewModel}">
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" MinWidth="150" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="2*" MinWidth="110" />
+                  <ColumnDefinition Width="44" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                  <TextBlock Text="{Binding DisplayName}" Style="{StaticResource LabelTextStyle}" />
+                  <TextBlock Text="{Binding Description}" Style="{StaticResource SecondaryTextStyle}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="&#xE768;" Width="36" Height="32" Padding="0" Margin="0,0,10,0"
+                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Command="{Binding PreviewCommand}"
+                        ToolTip="{Binding PreviewLabel}" AutomationProperties.Name="{Binding PreviewLabel}" />
+                <Slider Grid.Column="2" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" VerticalAlignment="Center"
+                        Value="{Binding VolumePercent}" IsMoveToPointEnabled="True"
+                        AutomationProperties.Name="{Binding DisplayName, StringFormat={}{0} volume}" />
+                <TextBlock Grid.Column="3" Text="{Binding VolumePercent, StringFormat={}{0:0}%}" HorizontalAlignment="Right"
+                           Style="{StaticResource LabelTextStyle}" FontSize="12" />
+                <CheckBox Grid.Column="4" Content="Mute" IsChecked="{Binding Muted}" Margin="12,0,0,0" VerticalAlignment="Center"
+                          AutomationProperties.Name="{Binding DisplayName, StringFormat=Mute {0}}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Expander>
+
+      <!-- Typing behaviour and exclusions (advanced, collapsed by default). -->
+      <Expander Margin="0,0,0,12" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Typing behavior and excluded apps">
+        <Expander.Header>
+          <StackPanel>
+            <TextBlock Text="Typing behavior and excluded apps" FontSize="16" FontWeight="SemiBold" />
+            <TextBlock Text="Held keys, key-up sounds, and apps where Clickable stays silent" Style="{StaticResource SecondaryTextStyle}" />
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel Margin="0,8,0,0">
+          <Label Content="Play sounds" Target="{Binding ElementName=PlayOnBox}" Padding="0" Foreground="{DynamicResource PrimaryTextBrush}" />
+          <ComboBox x:Name="PlayOnBox" Margin="0,4,0,12" ItemsSource="{Binding PlayOnOptions}" SelectedItem="{Binding SelectedPlayOn}"
+                    AutomationProperties.Name="Play sounds" />
+          <Label Content="While a key is held down" Target="{Binding ElementName=RepeatBox}" Padding="0" Foreground="{DynamicResource PrimaryTextBrush}" />
+          <ComboBox x:Name="RepeatBox" Margin="0,4,0,4" ItemsSource="{Binding RepeatOptions}" SelectedItem="{Binding SelectedRepeat}"
+                    AutomationProperties.Name="While a key is held down" />
+          <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,0,0,12"
+                     Text="Shift, Ctrl, Alt, Windows and Caps Lock always play once per press, however long you hold them." />
+          <CheckBox Content="Play sounds for keys sent by software (on-screen keyboards, macros, remapping tools)"
+                    IsChecked="{Binding PlayInjectedKeys}" Margin="0,0,0,16" />
+
+          <TextBlock Text="Excluded apps" Style="{StaticResource LabelTextStyle}" FontWeight="SemiBold" />
+          <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,2,0,8"
+                     Text="Clickable stays silent while one of these programs is in front, for example your password manager or a game." />
+          <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ExcludedAppBox" Text="{Binding NewExcludedApp, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Program name to exclude, for example keepass.exe" KeyDown="OnExcludedAppKeyDown" />
+            <Button Grid.Column="1" Content="_Add" Margin="8,0,0,0" MinWidth="80" Command="{Binding AddExcludedAppCommand}" />
+          </Grid>
+          <TextBlock Text="{Binding ExcludedAppError}" Foreground="{DynamicResource ErrorTextBrush}" FontSize="12" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding ExcludedApps}" Focusable="False" Margin="0,4,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,2">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding}" Style="{StaticResource LabelTextStyle}" />
+                  <Button Grid.Column="1" Content="Remove" MinWidth="80"
+                          Command="{Binding DataContext.RemoveExcludedAppCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                          CommandParameter="{Binding}" AutomationProperties.Name="{Binding StringFormat=Remove {0}}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Expander>
+
+      <!-- Startup, window and theme. -->
+      <Border Style="{StaticResource CardStyle}">
+        <StackPanel>
+          <TextBlock Text="Startup and window" Style="{StaticResource SectionTitleStyle}" />
+          <CheckBox Style="{StaticResource SwitchStyle}" IsChecked="{Binding StartWithWindows}" Content="Start with _Windows" Margin="0,0,0,4" />
+          <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="52,0,0,4"
+                     Text="Off by default. Clickable starts when you sign in." />
+          <TextBlock Foreground="{DynamicResource WarningTextBrush}" Margin="52,0,0,8" FontSize="12" TextWrapping="Wrap"
+                     Text="Windows has disabled Clickable in Task Manager › Startup apps. Enable it there for this to take effect.">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding StartupDisabledByWindows}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <CheckBox Style="{StaticResource SwitchStyle}" IsChecked="{Binding StartMinimized}" Content="Start _minimized" Margin="0,8,0,4" />
+          <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="52,0,0,12"
+                     Text="When Clickable starts with Windows, it waits in the notification area instead of opening this window." />
+          <CheckBox Style="{StaticResource SwitchStyle}" IsChecked="{Binding MinimizeToTrayOnClose}" Content="_Close to the notification area" Margin="0,0,0,4" />
+          <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="52,0,0,12"
+                     Text="Closing this window keeps sounds playing. Use Exit (below, or in the tray menu) to quit completely." />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="150" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Label Content="_Theme" Target="{Binding ElementName=ThemeBox}" Padding="0" VerticalAlignment="Center"
+                   Foreground="{DynamicResource PrimaryTextBrush}" />
+            <ComboBox x:Name="ThemeBox" Grid.Column="1" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}"
+                      AutomationProperties.Name="Theme" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Pause shortcut. -->
+      <Border Style="{StaticResource CardStyle}">
+        <StackPanel>
+          <TextBlock Text="Pause shortcut" Style="{StaticResource SectionTitleStyle}" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ShortcutBox" IsReadOnly="True" IsReadOnlyCaretVisible="False" Text="{Binding PauseShortcutText, Mode=OneWay}"
+                     PreviewKeyDown="OnShortcutKeyDown" GotKeyboardFocus="OnShortcutFocused" LostKeyboardFocus="OnShortcutUnfocused"
+                     AutomationProperties.Name="Pause shortcut. Focus this box and press a new key combination."
+                     ToolTip="Click here and press a new combination, for example Ctrl+Alt+K" />
+            <Button Grid.Column="1" Content="Clear" Margin="8,0,0,0" MinWidth="80" Command="{Binding ClearShortcutCommand}"
+                    AutomationProperties.Name="Remove the pause shortcut" />
+            <Button Grid.Column="2" Content="Reset" Margin="8,0,0,0" MinWidth="80" Command="{Binding ResetShortcutCommand}"
+                    AutomationProperties.Name="Reset the pause shortcut to Ctrl+Alt+Shift+K" />
+          </Grid>
+          <TextBlock Text="{Binding ShortcutMessage}" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding ShortcutHasError}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </StackPanel>
+      </Border>
+
+      <!-- About, privacy and licenses (collapsed). -->
+      <Expander Margin="0,0,0,12" HorizontalContentAlignment="Stretch" AutomationProperties.Name="About, privacy and licenses">
+        <Expander.Header>
+          <StackPanel>
+            <TextBlock Text="About, privacy and licenses" FontSize="16" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding VersionText}" Style="{StaticResource SecondaryTextStyle}" />
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel Margin="0,8,0,0">
+          <TextBlock Style="{StaticResource LabelTextStyle}" FontWeight="SemiBold" Text="Privacy" Margin="0,0,0,4" />
+          <TextBlock Style="{StaticResource LabelTextStyle}" FontSize="13" Margin="0,0,0,12">
+            Clickable looks at which kind of key you press only to choose a sound, and then forgets it.
+            It never records or sends what you type, key history, passwords, clipboard contents or screenshots.
+            It has no telemetry, does not use the network, microphone or camera, and works fully offline.
+            <LineBreak /><LineBreak />
+            Clickable cannot reliably tell when you are typing a password. Keyboard sounds can reveal limited
+            information about typing rhythm to people or microphones nearby. Use the pause shortcut or
+            excluded apps when that matters.
+          </TextBlock>
+          <TextBlock Style="{StaticResource LabelTextStyle}" FontWeight="SemiBold" Text="Licenses" Margin="0,0,0,4" />
+          <TextBlock Style="{StaticResource LabelTextStyle}" FontSize="13" Margin="0,0,0,12">
+            Clickable is open-source software under the MIT License, Copyright (c) 2026 SHEMA.
+            It uses NAudio (MIT License, Mark Heath and contributors) for audio output and .NET (MIT License, .NET Foundation).
+            All sounds and the icon are original and generated for this project. Full texts are in LICENSE.txt and
+            THIRD-PARTY-NOTICES.md next to Clickable.exe.
+          </TextBlock>
+          <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,0,0,8">
+            <Run Text="Settings folder: " /><Run Text="{Binding SettingsFolder, Mode=OneWay}" />
+          </TextBlock>
+          <WrapPanel>
+            <Button Content="Open settings folder" Margin="0,0,8,8" Command="{Binding OpenSettingsFolderCommand}" />
+            <Button Content="Open custom profiles folder" Margin="0,0,8,8" Command="{Binding OpenProfilesFolderCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Expander>
+
+      <!-- Footer actions. -->
+      <Grid Margin="0,4,0,8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Button Content="_Restore defaults" MinWidth="120" Command="{Binding RestoreDefaultsCommand}" />
+        <Button Grid.Column="2" Content="E_xit Clickable" MinWidth="120" Command="{Binding ExitCommand}"
+                ToolTip="Stop keyboard sounds and close Clickable completely" />
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

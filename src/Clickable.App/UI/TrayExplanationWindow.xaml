@@ -1,0 +1,25 @@
+<Window x:Class="Clickable.App.UI.TrayExplanationWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Clickable keeps running"
+        Icon="/Assets/Clickable.ico"
+        Width="440" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource AppFont}" FontSize="14"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}">
+  <StackPanel Margin="24,20">
+    <TextBlock Text="Clickable is still running" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+    <TextBlock TextWrapping="Wrap" Margin="0,0,0,10">
+      Closing the window keeps keyboard sounds playing. Clickable now lives in the notification area,
+      next to the clock (it may be hidden under the ^ arrow).
+    </TextBlock>
+    <TextBlock TextWrapping="Wrap" Margin="0,0,0,20" Foreground="{DynamicResource SecondaryTextBrush}">
+      Click the icon to open settings, or right-click it to pause, change profile or exit.
+      You can change this under "Close to the notification area".
+    </TextBlock>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Content="Exit Clickable instead" MinWidth="150" Margin="0,0,8,0" Click="OnExitClicked" />
+      <Button Content="Got it" MinWidth="100" IsDefault="True" IsCancel="True" Click="OnOkClicked" />
+    </StackPanel>
+  </StackPanel>
+</Window>
