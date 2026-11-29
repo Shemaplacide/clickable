@@ -37,7 +37,7 @@ function Install-Clickable([string] $LogName) {
     return $process.ExitCode
 }
 
-function Get-ClickableProcesses { @(Get-Process -Name 'Clickable' -ErrorAction SilentlyContinue) }
+function Get-ClickableProcessCount { @(Get-Process -Name 'Clickable' -ErrorAction SilentlyContinue).Count }
 
 # 1. Fresh per-user install (no administrator rights requested).
 Check 'Install exits with code 0' ((Install-Clickable 'install.log') -eq 0)
@@ -63,14 +63,14 @@ Check 'Installed app self-test passes' ($selfTest.ExitCode -eq 0)
 # 3. Normal launch, single instance, and clean exit.
 Start-Process $exe -ArgumentList '--minimized' | Out-Null
 Start-Sleep -Seconds 6
-Check 'App is running after launch' ((Get-ClickableProcesses).Count -eq 1)
+Check 'App is running after launch' ((Get-ClickableProcessCount) -eq 1)
 Check 'Settings file created in %APPDATA%\Clickable' (Test-Path (Join-Path $settingsDir 'settings.json'))
 Start-Process $exe | Out-Null
 Start-Sleep -Seconds 4
-Check 'Second launch does not start a second instance' ((Get-ClickableProcesses).Count -eq 1)
+Check 'Second launch does not start a second instance' ((Get-ClickableProcessCount) -eq 1)
 $exitProcess = Start-Process $exe -ArgumentList '--exit' -Wait -PassThru
 Start-Sleep -Seconds 2
-Check '--exit stops the running app' (($exitProcess.ExitCode -eq 0) -and ((Get-ClickableProcesses).Count -eq 0))
+Check '--exit stops the running app' (($exitProcess.ExitCode -eq 0) -and ((Get-ClickableProcessCount) -eq 0))
 
 # 4. Upgrade over a running copy: settings survive and the app is stopped first.
 Set-Content (Join-Path $settingsDir 'marker.txt') 'keep me'
@@ -78,7 +78,7 @@ Start-Process $exe -ArgumentList '--minimized' | Out-Null
 Start-Sleep -Seconds 5
 Check 'Upgrade/reinstall over running app exits with code 0' ((Install-Clickable 'upgrade.log') -eq 0)
 Start-Sleep -Seconds 2
-Check 'Running app was stopped for the upgrade' ((Get-ClickableProcesses).Count -eq 0)
+Check 'Running app was stopped for the upgrade' ((Get-ClickableProcessCount) -eq 0)
 Check 'Settings survive the upgrade' ((Test-Path (Join-Path $settingsDir 'settings.json')) -and (Test-Path (Join-Path $settingsDir 'marker.txt')))
 
 # 5. Uninstall removes the app, its startup entry and (when asked) its settings.
