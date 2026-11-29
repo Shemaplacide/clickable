@@ -426,6 +426,10 @@ The tag runs the same checks; only if they all pass, a separate `release` job (t
 permission) verifies the checksums and creates the GitHub Release with the installer, portable ZIP and
 `SHA256SUMS.txt`.
 
+**Without pushing a tag:** on GitHub open **Actions**, then **Build**, then **Run workflow**. Choose `main`, tick
+**Also publish a GitHub Release** and run it. The workflow creates the tag `v<Version>` from the version in
+`Directory.Build.props`, and it refuses if that tag already exists. Version 1.0.0 was released this way.
+
 **Code signing (optional):** add repository secrets `SIGNING_CERTIFICATE_BASE64` (a base64-encoded `.pfx`) and
 `SIGNING_CERTIFICATE_PASSWORD`. The workflow then signs `Clickable.exe` and the installer with `signtool`;
 without them it builds unsigned artifacts and says so. Secrets are never written to the repository or logs.
