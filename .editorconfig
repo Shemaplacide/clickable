@@ -1,0 +1,23 @@
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{xml,xaml,csproj,props,targets,json,yml,yaml,slnx}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_prefer_braces = true:suggestion
+dotnet_sort_system_directives_first = true
+# Library code does not need ConfigureAwait(false) noise; the app has no async library boundary.
+dotnet_diagnostic.CA2007.severity = none
+# Localization of exception messages is out of scope for this app.
+dotnet_diagnostic.CA1303.severity = none

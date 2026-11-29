@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Platform-neutral logic: key classification, repeat handling, audio mixing, sound profiles,
+    settings and shortcut parsing. It has no Windows dependencies, so it is fully unit-testable
+    on any operating system.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Clickable.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Clickable.Core.Tests" />
+  </ItemGroup>
+</Project>

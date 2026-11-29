@@ -1,0 +1,22 @@
+<Project>
+  <!-- Settings shared by every project in the repository. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <!-- Lets the Windows-only app project build on Linux/macOS too (used for quick CI-free checks). -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+
+    <!-- Single source of truth for the product version. The release workflow overrides it from the git tag. -->
+    <Version>1.0.0</Version>
+    <Company>SHEMA</Company>
+    <Authors>SHEMA</Authors>
+    <Product>Clickable</Product>
+    <Copyright>Copyright (c) 2026 SHEMA</Copyright>
+    <NeutralLanguage>en-US</NeutralLanguage>
+  </PropertyGroup>
+</Project>

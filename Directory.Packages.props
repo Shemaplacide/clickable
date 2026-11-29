@@ -1,0 +1,14 @@
+<Project>
+  <!-- Central package management: every dependency version is pinned here, in one place. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Runtime dependency: WASAPI audio output (MIT). -->
+    <PackageVersion Include="NAudio.Wasapi" Version="3.3.0" />
+    <!-- Test-only dependencies. -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+</Project>
