@@ -354,8 +354,14 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <Button Content="_Restore defaults" MinWidth="120" Command="{Binding RestoreDefaultsCommand}" />
-        <Button Grid.Column="2" Content="E_xit Clickable" MinWidth="120" Command="{Binding ExitCommand}"
-                ToolTip="Stop keyboard sounds and close Clickable completely" />
+        <WrapPanel Grid.Column="2" HorizontalAlignment="Right">
+          <Button Content="_Minimize" MinWidth="100" Margin="8,0,0,0" Command="{Binding MinimizeCommand}"
+                  ToolTip="Minimize this window to the taskbar. Sounds keep playing." />
+          <Button Content="_Hide to tray" MinWidth="110" Margin="8,0,0,0" Command="{Binding HideToTrayCommand}"
+                  ToolTip="Hide this window. Sounds keep playing; reopen Clickable from the Start menu or the icon next to the clock." />
+          <Button Content="E_xit Clickable" MinWidth="120" Margin="8,0,0,0" Command="{Binding ExitCommand}"
+                  ToolTip="Stop keyboard sounds and close Clickable completely" />
+        </WrapPanel>
       </Grid>
     </StackPanel>
   </ScrollViewer>

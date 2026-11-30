@@ -71,6 +71,8 @@ internal sealed class MainViewModel : ObservableObject
             OpenFolder(AppPaths.UserProfilesDirectory);
         });
         ExitCommand = new RelayCommand(_controller.Exit);
+        MinimizeCommand = new RelayCommand(_controller.MinimizeMainWindow);
+        HideToTrayCommand = new RelayCommand(_controller.HideMainWindow);
 
         _tileTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
         _tileTimer.Tick += (_, _) => FadeTiles();
@@ -126,6 +128,10 @@ internal sealed class MainViewModel : ObservableObject
     public ICommand OpenProfilesFolderCommand { get; }
 
     public ICommand ExitCommand { get; }
+
+    public ICommand MinimizeCommand { get; }
+
+    public ICommand HideToTrayCommand { get; }
 
     public string VersionText { get; } = "Version " + (Assembly.GetExecutingAssembly()
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "unknown");
