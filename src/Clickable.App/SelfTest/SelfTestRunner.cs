@@ -28,6 +28,9 @@ namespace Clickable.App.SelfTest;
 /// </remarks>
 internal static unsafe class SelfTestRunner
 {
+    /// <summary>Soft, Mechanical, Minimal, Typewriter, Bubble, Wood and Retro. Keep in sync with the asset generator.</summary>
+    private const int ExpectedBuiltInProfiles = 7;
+
     private const int InjectedPresses = 100;
     private static readonly JsonSerializerOptions ReportJsonOptions = new() { WriteIndented = true };
 
@@ -74,9 +77,9 @@ internal static unsafe class SelfTestRunner
         }).ToList();
         report["profileLoadMs"] = stopwatch.ElapsedMilliseconds;
 
-        if (loaded.Count != 3)
+        if (loaded.Count != ExpectedBuiltInProfiles)
         {
-            failures.Add($"Expected 3 built-in profiles, found {loaded.Count} in {AppPaths.BuiltInProfilesDirectory}.");
+            failures.Add($"Expected {ExpectedBuiltInProfiles} built-in profiles, found {loaded.Count} in {AppPaths.BuiltInProfilesDirectory}.");
         }
 
         foreach (LoadedProfile profile in loaded.Where(p => p.Warnings.Count > 0))
