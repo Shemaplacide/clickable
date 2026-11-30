@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+**Changed**
+- The **Minimize**, **Hide to tray** and **Exit Clickable** text buttons at the bottom of the window are now
+  compact icons in the style of the Windows title bar: power (exit), minimize, maximize/restore and close.
+  Close works like the title-bar X. Hover over an icon to see what it does.
+
 ## 1.1.0
 
 **Fixed**

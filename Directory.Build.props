@@ -12,7 +12,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
 
     <!-- Single source of truth for the product version. The release workflow overrides it from the git tag. -->
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Company>SHEMA</Company>
     <Authors>SHEMA</Authors>
     <Product>Clickable</Product>
