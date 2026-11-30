@@ -18,7 +18,7 @@ browser, chat apps. It keeps working while its window is closed, from the notifi
   press, held keys repeat quietly.
 - **Private:** works offline, stores nothing you type, no telemetry (see [Privacy](#privacy)).
 
-> **Status:** version 1.0.0. Built and tested automatically on Windows Server 2025 by GitHub Actions. Some
+> **Status:** version 1.1.0. Built and tested automatically on Windows Server 2025 by GitHub Actions. Some
 > things (real speakers, sleep/resume, display scaling) still need checking on a real Windows 11 PC; see
 > [Test results and limitations](#test-results-and-limitations).
 
@@ -60,7 +60,7 @@ browser, chat apps. It keeps working while its window is closed, from the notifi
 ## Download and install
 
 1. Open the **[latest release](https://github.com/Shemaplacide/clickable/releases/latest)**.
-2. Under **Assets**, download **`Clickable-Setup-1.0.0-x64.exe`**.
+2. Under **Assets**, download **`Clickable-Setup-1.1.0-x64.exe`**.
 3. Double-click the downloaded file.
 4. **About the Windows warning:** the installer is not code-signed (a signing certificate costs money and was
    not available), so Windows SmartScreen may say *"Windows protected your PC"*. This is normal for new,
@@ -72,7 +72,7 @@ browser, chat apps. It keeps working while its window is closed, from the notifi
 Clickable installs for your Windows account only, into `%LOCALAPPDATA%\Programs\Clickable`, adds itself to the
 Start menu, and appears in **Settings → Apps → Installed apps**.
 
-**Portable alternative:** download `Clickable-1.0.0-x64-portable.zip`, right-click it → **Extract All**, open the
+**Portable alternative:** download `Clickable-1.1.0-x64-portable.zip`, right-click it → **Extract All**, open the
 extracted `Clickable` folder and run `Clickable.exe`. Nothing is installed; settings are still saved in your
 user profile (see [Settings](#where-settings-are-stored)).
 
@@ -81,7 +81,7 @@ user profile (see [Settings](#where-settings-are-stored)).
 Each release includes `SHA256SUMS.txt`. In PowerShell, in your Downloads folder:
 
 ```powershell
-Get-FileHash .\Clickable-Setup-1.0.0-x64.exe -Algorithm SHA256
+Get-FileHash .\Clickable-Setup-1.1.0-x64.exe -Algorithm SHA256
 ```
 
 The long code printed must match the line for that file in `SHA256SUMS.txt`.
@@ -198,6 +198,11 @@ portable version, exit Clickable and delete its folder (and `%APPDATA%\Clickable
 settings).
 
 ## Troubleshooting
+
+**"Clickable ran into an unexpected problem" or clicking Clickable in Start does nothing (version 1.0.0)**
+Both came from one bug in 1.0.0, fixed in 1.1.0: choosing **Exit Clickable instead** when closing the window
+left the app half-closed. Install 1.1.0 over it; your settings are kept. If 1.0.0 is stuck right now, right-click
+the tray icon and choose **Exit Clickable**, or end *Clickable* in Task Manager, then run the new installer.
 
 **No sound at all**
 1. Check the switch at the top of the window says sounds are on, and the tray icon is not grey.
@@ -433,7 +438,7 @@ permission) verifies the checksums and creates the GitHub Release with the insta
 
 **Without pushing a tag:** on GitHub open **Actions**, then **Build**, then **Run workflow**. Choose `main`, tick
 **Also publish a GitHub Release** and run it. The workflow creates the tag `v<Version>` from the version in
-`Directory.Build.props`, and it refuses if that tag already exists. Version 1.0.0 was released this way.
+`Directory.Build.props`, and it refuses if that tag already exists. Versions 1.0.0 and 1.1.0 were released this way.
 
 **Code signing (optional):** add repository secrets `SIGNING_CERTIFICATE_BASE64` (a base64-encoded `.pfx`) and
 `SIGNING_CERTIFICATE_PASSWORD`. The workflow then signs `Clickable.exe` and the installer with `signtool`;
