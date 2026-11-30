@@ -72,7 +72,8 @@ internal sealed class MainViewModel : ObservableObject
         });
         ExitCommand = new RelayCommand(_controller.Exit);
         MinimizeCommand = new RelayCommand(_controller.MinimizeMainWindow);
-        HideToTrayCommand = new RelayCommand(_controller.HideMainWindow);
+        ToggleMaximizeCommand = new RelayCommand(_controller.ToggleMaximizeMainWindow);
+        CloseWindowCommand = new RelayCommand(_controller.CloseMainWindow);
 
         _tileTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
         _tileTimer.Tick += (_, _) => FadeTiles();
@@ -131,7 +132,9 @@ internal sealed class MainViewModel : ObservableObject
 
     public ICommand MinimizeCommand { get; }
 
-    public ICommand HideToTrayCommand { get; }
+    public ICommand ToggleMaximizeCommand { get; }
+
+    public ICommand CloseWindowCommand { get; }
 
     public string VersionText { get; } = "Version " + (Assembly.GetExecutingAssembly()
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "unknown");

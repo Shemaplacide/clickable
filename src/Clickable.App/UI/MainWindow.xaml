@@ -354,14 +354,37 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <Button Content="_Restore defaults" MinWidth="120" Command="{Binding RestoreDefaultsCommand}" />
-        <WrapPanel Grid.Column="2" HorizontalAlignment="Right">
-          <Button Content="_Minimize" MinWidth="100" Margin="8,0,0,0" Command="{Binding MinimizeCommand}"
-                  ToolTip="Minimize this window to the taskbar. Sounds keep playing." />
-          <Button Content="_Hide to tray" MinWidth="110" Margin="8,0,0,0" Command="{Binding HideToTrayCommand}"
-                  ToolTip="Hide this window. Sounds keep playing; reopen Clickable from the Start menu or the icon next to the clock." />
-          <Button Content="E_xit Clickable" MinWidth="120" Margin="8,0,0,0" Command="{Binding ExitCommand}"
-                  ToolTip="Stop keyboard sounds and close Clickable completely" />
-        </WrapPanel>
+        <!-- Window controls in the style of the Windows title bar: exit, minimize, maximize/restore, close. -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Style="{StaticResource CaptionButtonStyle}" Content="&#xE7E8;" Margin="0,0,12,0"
+                  Command="{Binding ExitCommand}"
+                  ToolTip="Exit Clickable: stop keyboard sounds and close the app completely"
+                  AutomationProperties.Name="Exit Clickable" />
+          <Button Style="{StaticResource CaptionButtonStyle}" Content="&#xE921;"
+                  Command="{Binding MinimizeCommand}"
+                  ToolTip="Minimize to the taskbar. Sounds keep playing."
+                  AutomationProperties.Name="Minimize" />
+          <Button Command="{Binding ToggleMaximizeCommand}">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource CaptionButtonStyle}">
+                <Setter Property="Content" Value="&#xE922;" />
+                <Setter Property="ToolTip" Value="Maximize" />
+                <Setter Property="AutomationProperties.Name" Value="Maximize" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                    <Setter Property="Content" Value="&#xE923;" />
+                    <Setter Property="ToolTip" Value="Restore down" />
+                    <Setter Property="AutomationProperties.Name" Value="Restore down" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
+          <Button Style="{StaticResource CaptionCloseButtonStyle}" Content="&#xE8BB;"
+                  Command="{Binding CloseWindowCommand}"
+                  ToolTip="Close the window, like the title-bar X. Sounds keep playing from the notification area unless that option is turned off."
+                  AutomationProperties.Name="Close window" />
+        </StackPanel>
       </Grid>
     </StackPanel>
   </ScrollViewer>

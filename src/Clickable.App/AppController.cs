@@ -255,8 +255,20 @@ internal sealed class AppController : IDisposable
         }
     }
 
-    /// <summary>Hides the settings window to the notification area; sounds keep playing.</summary>
-    public void HideMainWindow() => _window?.Hide();
+    /// <summary>Maximizes the settings window, or restores it if it is already maximized.</summary>
+    public void ToggleMaximizeMainWindow()
+    {
+        if (_window is not null)
+        {
+            _window.WindowState = _window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+    }
+
+    /// <summary>
+    /// Closes the settings window exactly like the title-bar X: <see cref="OnWindowClosing"/> then hides it to
+    /// the notification area (or exits, if close-to-tray is off). Deferred so the button's click finishes first.
+    /// </summary>
+    public void CloseMainWindow() => _app.Dispatcher.BeginInvoke(() => _window?.Close());
 
     /// <summary>Stops sounds, releases everything and ends the process.</summary>
     /// <remarks>
