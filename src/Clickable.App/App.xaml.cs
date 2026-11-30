@@ -47,7 +47,9 @@ internal sealed partial class App : Application
         {
             _reportedUnexpectedError = true;
             MessageBox.Show(
-                "Clickable ran into an unexpected problem but is still running.\n\nDetails were written to the log in " + AppPaths.LogDirectory + ".",
+                "Clickable ran into an unexpected problem but is still running.\n\n" +
+                $"Problem: {e.Exception.GetType().Name}: {e.Exception.Message}\n\n" +
+                "Details were written to the log in " + AppPaths.LogDirectory + ". If it happens again, please share that log.",
                 "Clickable",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

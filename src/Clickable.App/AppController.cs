@@ -224,6 +224,13 @@ internal sealed class AppController : IDisposable
             _viewModel = new MainViewModel(this);
             _window = new MainWindow(_viewModel, this);
             _window.Closing += OnWindowClosing;
+            // If the window is ever really closed, forget it so the next request builds a fresh one
+            // (a closed WPF window can never be shown again).
+            _window.Closed += (_, _) =>
+            {
+                _window = null;
+                _viewModel = null;
+            };
         }
         else
         {
@@ -236,10 +243,28 @@ internal sealed class AppController : IDisposable
             _window.WindowState = WindowState.Normal;
         }
 
-        _window.Activate();
+        BringToFront(_window);
     }
 
+    /// <summary>Minimizes the settings window to the taskbar.</summary>
+    public void MinimizeMainWindow()
+    {
+        if (_window is not null)
+        {
+            _window.WindowState = WindowState.Minimized;
+        }
+    }
+
+    /// <summary>Hides the settings window to the notification area; sounds keep playing.</summary>
+    public void HideMainWindow() => _window?.Hide();
+
     /// <summary>Stops sounds, releases everything and ends the process.</summary>
+    /// <remarks>
+    /// Exit can be requested from inside the window's Closing event (the close-to-tray explanation offers
+    /// "Exit Clickable instead"). WPF throws if a window is closed again while it is already closing, which in
+    /// 1.0.0 left the app running in a half-exited state. The real shutdown is therefore always deferred to a
+    /// fresh dispatcher turn, after the Closing event has finished.
+    /// </remarks>
     public void Exit()
     {
         if (_exiting)
@@ -251,8 +276,32 @@ internal sealed class AppController : IDisposable
         DiagnosticLog.Info("Exit requested.");
         _audio.StopAllSounds();
         SaveNow();
-        _window?.Close();
-        _app.Shutdown();
+        _app.Dispatcher.BeginInvoke(DispatcherPriority.Normal, () =>
+        {
+            try
+            {
+                _window?.Close();
+            }
+            catch (InvalidOperationException ex)
+            {
+                DiagnosticLog.Error("Closing the window during exit failed", ex);
+            }
+
+            _app.Shutdown();
+        });
+    }
+
+    /// <summary>
+    /// Brings the window in front of other apps. Windows only lets the foreground app take focus, so a
+    /// second launch first grants permission (AllowSetForegroundWindow) and this briefly makes the window
+    /// topmost, which reliably raises it even when focus cannot be taken.
+    /// </summary>
+    private static void BringToFront(Window window)
+    {
+        window.Topmost = true;
+        window.Activate();
+        window.Topmost = false;
+        window.Focus();
     }
 
     public void Dispose()
