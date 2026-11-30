@@ -17,18 +17,26 @@ internal sealed record ProfileDesign(
 internal sealed record SlotDesign(IReadOnlyList<Recipe> Variants, double GainDb = 0, double Pan = 0);
 
 /// <summary>
-/// The sound design for the three built-in profiles. All three share the same structure (so every key is
-/// recognisable in each), but differ in material:
+/// The sound design for the built-in profiles. All share the same structure (so every key is recognisable in
+/// each), but differ in material:
 /// <list type="bullet">
 /// <item><b>Soft</b>: rounded, muffled "thock" — low resonances, little high-frequency noise.</item>
 /// <item><b>Mechanical</b>: a crisp switch click followed by a brighter bottom-out, about 8 ms later.</item>
 /// <item><b>Minimal</b>: very short, quiet tonal ticks with almost no noise.</item>
+/// <item><b>Typewriter</b>: a hard type-bar strike with metallic ring; Enter rings a small bell.</item>
+/// <item><b>Bubble</b>: soft rising "pops", like bubbles.</item>
+/// <item><b>Wood</b>: hollow wooden-block knocks with a marimba-like overtone.</item>
+/// <item><b>Retro</b>: short square-wave beeps, like an old computer.</item>
 /// </list>
+/// The last four are built by <see cref="FromVoice"/> from one "hit" sound and one "tone" sound each.
 /// Navigation cues are pitched: Up glides up, Down glides down, Left/Right differ in pitch and stereo side.
 /// </summary>
 internal static class SoundDesigns
 {
-    public static IReadOnlyList<ProfileDesign> All { get; } = new[] { Soft(), Mechanical(), Minimal() };
+    public static IReadOnlyList<ProfileDesign> All { get; } = new[]
+    {
+        Soft(), Mechanical(), Minimal(), Typewriter(), Bubble(), Wood(), Retro(),
+    };
 
     private static ProfileDesign Soft()
     {
@@ -193,6 +201,175 @@ internal static class SoundDesigns
         };
 
         return new ProfileDesign("minimal", "Minimal", "Tiny, quiet tonal ticks. Barely there, but still informative.", -3, slots);
+    }
+
+    private static ProfileDesign Typewriter()
+    {
+        // A type bar striking the platen: hard noise crack, metallic ring and a dull thud from the frame.
+        Recipe Hit(double scale, int seed) => new(95, new Layer[]
+        {
+            new Noise(0, 0.7, 1.4, 1500, 9000),
+            new Mode(0, 0.35, Jitter(seed, 2300 * scale, 0.05), 7),
+            new Mode(0, 0.3, Jitter(seed + 50, 3450 * scale, 0.05), 4),
+            new Noise(3, 0.45, 6, 120, 900),
+            new Mode(3, 0.5, Jitter(seed + 100, 170 * scale, 0.05), 14),
+        }, LowPassHz: 9000, Seed: 100 + seed);
+        Recipe Tone(double frequency, double glide, int seed) => new(70, new Layer[]
+        {
+            new Noise(0, 0.25, 1, 1500, 8000),
+            new Mode(0, 0.55, frequency, 14, Glide: glide, AttackMs: 0.6),
+            new Mode(0, 0.25, frequency * 2.76, 6, Glide: glide, AttackMs: 0.6),
+        }, LowPassHz: 9000, Seed: seed);
+
+        // Enter: the carriage-return bell, the most recognisable typewriter sound.
+        var bell = new Recipe(190, new Layer[]
+        {
+            new Noise(0, 0.5, 1.5, 1500, 9000),
+            new Mode(4, 0.7, 2450, 60, AttackMs: 0.5),
+            new Mode(4, 0.35, 6125, 30, AttackMs: 0.5),
+            new Mode(4, 0.25, 3920, 40, AttackMs: 0.5),
+        }, LowPassHz: 10000, Seed: 121);
+
+        return FromVoice("typewriter", "Typewriter", "Hard type-bar strikes with a metallic ring. Enter rings the carriage bell.",
+            -1, Hit, Tone, toneBase: 1800, enter: bell, seedBase: 110);
+    }
+
+    private static ProfileDesign Bubble()
+    {
+        // A pop: a sine that sweeps upwards quickly, as an air bubble does when it bursts at the surface.
+        Recipe Hit(double scale, int seed) => new(50, new Layer[]
+        {
+            new Mode(0, 0.8, Jitter(seed, 520 * scale, 0.08), 11, Glide: 0.55, AttackMs: 1.2),
+            new Mode(0, 0.15, Jitter(seed + 30, 1040 * scale, 0.08), 5, Glide: 0.55, AttackMs: 1.2),
+            new Noise(0, 0.06, 1, 400, 3000),
+        }, LowPassHz: 4500, Seed: 200 + seed);
+        Recipe Tone(double frequency, double glide, int seed) => new(60, new Layer[]
+        {
+            new Mode(0, 0.7, frequency, 14, Glide: 0.35 + glide, AttackMs: 1.5),
+        }, LowPassHz: 4500, Seed: seed);
+
+        return FromVoice("bubble", "Bubble", "Soft, rounded pops. Playful and quiet.", 0, Hit, Tone, toneBase: 700, enter: null, seedBase: 210);
+    }
+
+    private static ProfileDesign Wood()
+    {
+        // A small wooden block: strong fundamental, the typical non-harmonic 2.76x bar overtone, a short knock.
+        Recipe Hit(double scale, int seed) => new(60, new Layer[]
+        {
+            new Noise(0, 0.3, 1, 500, 4000),
+            new Mode(0, 0.85, Jitter(seed, 820 * scale, 0.05), 13, AttackMs: 0.5),
+            new Mode(0, 0.3, Jitter(seed + 40, 820 * 2.76 * scale, 0.05), 5, AttackMs: 0.5),
+            new Mode(0, 0.2, Jitter(seed + 80, 410 * scale, 0.05), 9),
+        }, LowPassHz: 5500, Seed: 300 + seed);
+        Recipe Tone(double frequency, double glide, int seed) => new(75, new Layer[]
+        {
+            new Noise(0, 0.2, 1, 500, 4000),
+            new Mode(0, 0.75, frequency, 18, Glide: glide, AttackMs: 0.5),
+            new Mode(0, 0.25, frequency * 2.76, 7, Glide: glide, AttackMs: 0.5),
+        }, LowPassHz: 5500, Seed: seed);
+
+        return FromVoice("wood", "Wood", "Hollow wooden knocks with a warm, marimba-like tone.", 0, Hit, Tone, toneBase: 1000, enter: null, seedBase: 310);
+    }
+
+    private static ProfileDesign Retro()
+    {
+        // Square-ish waves (odd harmonics at 1/n amplitude) like an early home computer's beeper.
+        Recipe Hit(double scale, int seed) => new(40, Square(0, Jitter(seed, 1320 * scale, 0.03), 0.55, 40, 0), LowPassHz: 7000, Seed: 400 + seed);
+        Recipe Tone(double frequency, double glide, int seed) => new(70, Square(0, frequency, 0.5, 70, glide), LowPassHz: 7000, Seed: seed);
+
+        return FromVoice("retro", "Retro", "Short square-wave beeps, like an old home computer.", -4, Hit, Tone, toneBase: 1050, enter: null, seedBase: 410);
+    }
+
+    /// <summary>
+    /// Approximates a square wave with a gently decaying envelope. A true held square would ring; long
+    /// decays here keep the "beep" shape while the recipe length and the final fade keep it short.
+    /// </summary>
+    private static Layer[] Square(double startMs, double frequency, double amplitude, double lengthMs, double glide) => new Layer[]
+    {
+        new Mode(startMs, amplitude, frequency, lengthMs * 0.5, Glide: glide, AttackMs: 0.8),
+        new Mode(startMs, amplitude / 3, frequency * 3, lengthMs * 0.5, Glide: glide, AttackMs: 0.8),
+        new Mode(startMs, amplitude / 5, frequency * 5, lengthMs * 0.5, Glide: glide, AttackMs: 0.8),
+    };
+
+    /// <summary>
+    /// Builds a complete profile from two building blocks, so each key keeps the same role in every profile:
+    /// <paramref name="hit"/> makes a key strike at a pitch scale (1 = ordinary key), and <paramref name="tone"/>
+    /// makes a short pitched cue used for navigation and toggles.
+    /// </summary>
+    private static ProfileDesign FromVoice(
+        string id,
+        string name,
+        string description,
+        double gainDb,
+        Func<double, int, Recipe> hit,
+        Func<double, double, int, Recipe> tone,
+        double toneBase,
+        Recipe? enter,
+        int seedBase)
+    {
+        var slots = new Dictionary<SoundSlot, SlotDesign>
+        {
+            [SoundSlot.Typing] = Variants(4, seed => hit(1, seed)),
+            [SoundSlot.Space] = One(Stretch(hit(0.7, seedBase + 1), 1.4)),
+            [SoundSlot.Enter] = One(enter ?? Combine(Stretch(hit(0.6, seedBase + 2), 1.4), tone(toneBase * 0.75, 0, seedBase + 3), offsetMs: 30)),
+            [SoundSlot.Backspace] = One(Combine(hit(1.2, seedBase + 4), tone(toneBase * 1.1, -0.1, seedBase + 5), offsetMs: 0, secondGain: 0.4)),
+            [SoundSlot.Delete] = One(Combine(hit(1.35, seedBase + 6), hit(1.35, seedBase + 7), offsetMs: 22)),
+            [SoundSlot.Tab] = One(tone(toneBase * 1.5, 0.06, seedBase + 8)),
+            [SoundSlot.Escape] = One(Combine(tone(toneBase * 1.2, -0.03, seedBase + 9), tone(toneBase * 0.9, -0.03, seedBase + 10), offsetMs: 40)),
+            [SoundSlot.CapsLockOn] = One(Combine(tone(toneBase, 0, seedBase + 11), tone(toneBase * 1.5, 0, seedBase + 12), offsetMs: 45)),
+            [SoundSlot.CapsLockOff] = One(Combine(tone(toneBase * 1.5, 0, seedBase + 13), tone(toneBase, 0, seedBase + 14), offsetMs: 45)),
+            [SoundSlot.Shift] = One(Scale(hit(0.8, seedBase + 15), 0.7)),
+            [SoundSlot.Ctrl] = One(Scale(hit(1.1, seedBase + 16), 0.7)),
+            [SoundSlot.Alt] = One(Scale(hit(1.25, seedBase + 17), 0.7)),
+            [SoundSlot.Windows] = One(Scale(tone(toneBase * 1.7, 0, seedBase + 18), 0.7)),
+            [SoundSlot.ArrowUp] = One(tone(toneBase * 1.2, 0.1, seedBase + 19)),
+            [SoundSlot.ArrowDown] = One(tone(toneBase, -0.1, seedBase + 20)),
+            [SoundSlot.ArrowLeft] = new SlotDesign(new[] { tone(toneBase * 0.95, 0, seedBase + 21) }, Pan: -0.45),
+            [SoundSlot.ArrowRight] = new SlotDesign(new[] { tone(toneBase * 1.1, 0, seedBase + 22) }, Pan: 0.45),
+        };
+
+        return new ProfileDesign(id, name, description, gainDb, slots);
+    }
+
+    /// <summary>Plays <paramref name="second"/> <paramref name="offsetMs"/> after <paramref name="first"/> starts.</summary>
+    private static Recipe Combine(Recipe first, Recipe second, double offsetMs, double secondGain = 1)
+    {
+        var layers = new List<Layer>(first.Layers);
+        foreach (Layer layer in second.Layers)
+        {
+            layers.Add(layer with { StartMs = layer.StartMs + offsetMs, Amplitude = layer.Amplitude * secondGain });
+        }
+
+        double length = Math.Min(190, Math.Max(first.LengthMs, second.LengthMs + offsetMs));
+        return first with { Layers = layers, LengthMs = length };
+    }
+
+    /// <summary>Makes a sound longer (slower decays), e.g. for the bigger Space and Enter keys.</summary>
+    private static Recipe Stretch(Recipe recipe, double factor)
+    {
+        var layers = new List<Layer>();
+        foreach (Layer layer in recipe.Layers)
+        {
+            layers.Add(layer switch
+            {
+                Noise noise => noise with { DecayMs = noise.DecayMs * factor },
+                Mode mode => mode with { DecayMs = mode.DecayMs * factor },
+                _ => layer,
+            });
+        }
+
+        return recipe with { Layers = layers, LengthMs = Math.Min(190, recipe.LengthMs * factor) };
+    }
+
+    private static Recipe Scale(Recipe recipe, double gain)
+    {
+        var layers = new List<Layer>();
+        foreach (Layer layer in recipe.Layers)
+        {
+            layers.Add(layer with { Amplitude = layer.Amplitude * gain });
+        }
+
+        return recipe with { Layers = layers };
     }
 
     private static Recipe SoftKey(int seed, double body, double brightness) => new(70, new Layer[]

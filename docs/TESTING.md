@@ -20,7 +20,7 @@ watching the screen.
 | WAV reading | 16/24-bit PCM, 32-bit float, extensible headers, truncated or oversized files, wrong formats rejected with a clear error |
 | Loudness | Normalisation reaches the target level, peaks never exceed the ceiling |
 | Mixer | Overlapping voices, voice limit with fade-out stealing, stale starts dropped, soft limiter prevents clipping, silence when idle |
-| Profiles | Bundled Soft, Mechanical and Minimal load with no warnings, every slot has audio, profiles are measurably different, missing or broken files fall back safely, unsafe file names rejected |
+| Profiles | All seven bundled profiles load with no warnings, every slot has audio, profiles are measurably different, missing or broken files fall back safely, unsafe file names rejected |
 | Settings | Defaults, validation and clamping, unknown values tolerated, atomic save, corrupted file recovered and kept as `settings.corrupt-*.json`, newer-version files backed up, excluded app names cleaned |
 | Shortcuts | Parsing and formatting, invalid and reserved combinations rejected |
 
@@ -48,7 +48,7 @@ commit `59a253a`:
 Run against the built `Clickable-Setup-<version>-x64.exe` on the runner, as a standard per-user install:
 
 - Silent install succeeds without administrator rights, into `%LOCALAPPDATA%\Programs\Clickable`.
-- Three sound profiles installed, Start menu shortcut created.
+- All seven sound profiles installed, Start menu shortcut created.
 - Listed in Installed apps with name, version, publisher SHEMA and icon; file version matches.
 - Installed app self-test passes.
 - App starts, creates its settings, a second launch does not start a second copy, `--exit` stops it.
@@ -70,7 +70,7 @@ HP EliteBook x360 1040 G6 on Windows 11 Pro.
 | 3 | Rapid typing | Type as fast as possible, mash several keys | No crackle, no missing sounds, no build-up |
 | 4 | Special keys | Press Enter, Space, Backspace, Delete, Tab, Esc, each arrow, Caps Lock on and off | Each has its own recognisable sound |
 | 5 | Held keys | Hold Shift, Ctrl; hold a letter | Modifier plays once; letter repeats as set |
-| 6 | Profiles | Switch Soft, Mechanical, Minimal | Clearly different sounds |
+| 6 | Profiles | Switch between all seven profiles | Clearly different sounds |
 | 7 | Pause | Use the switch, the tray menu and Ctrl+Alt+Shift+K | Sounds stop and start; tray icon greys out |
 | 8 | Shortcut conflict | Set a shortcut another app already uses | Clickable explains it could not register it |
 | 9 | Tray | Close the window, read the first-time tip, reopen from tray, Exit | Exit fully closes the app (check Task Manager) |

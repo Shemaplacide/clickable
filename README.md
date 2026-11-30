@@ -11,8 +11,9 @@ browser, chat apps. It keeps working while its window is closed, from the notifi
 - **Every key has a recognisable sound.** Typing keys click softly (with natural variation), Enter is deeper,
   Space is softer, Backspace and Delete sound different, Caps Lock rises when turned on and falls when turned
   off, and the four arrows each have their own cue (Up rises, Down falls, Left and Right come from their side).
-- **Three genuinely different profiles:** Soft (rounded, muffled), Mechanical (crisp switch click and
-  bottom-out), and Minimal (tiny, quiet tonal ticks).
+- **Seven genuinely different profiles:** Soft (rounded, muffled), Mechanical (crisp switch click and
+  bottom-out), Minimal (tiny, quiet tonal ticks), Typewriter (type-bar strikes, Enter rings a bell),
+  Bubble (soft pops), Wood (hollow wooden knocks) and Retro (old-computer beeps).
 - **Comfortable by default:** quiet starting volume, no harsh peaks or long ringing, modifiers play once per
   press, held keys repeat quietly.
 - **Private:** works offline, stores nothing you type, no telemetry (see [Privacy](#privacy)).
@@ -114,7 +115,7 @@ Closing the settings window does **not** stop Clickable: it keeps playing sounds
 explains this and offers to exit instead.
 
 - **Click** the icon to open settings.
-- **Right-click** it for: Open settings, Pause/Resume, Sound profile (Soft / Mechanical / Minimal), and **Exit
+- **Right-click** it for: Open settings, Pause/Resume, Sound profile (Soft, Mechanical, Minimal, Typewriter, Bubble, Wood, Retro), and **Exit
   Clickable**.
 
 **Exit Clickable** (in the tray menu or at the bottom of the window) stops all sounds and closes the program
@@ -145,6 +146,10 @@ with Alt) and with screen readers such as Narrator.
 | **Soft** (default) | Rounded, muffled "thock". Gentle for long sessions. |
 | **Mechanical** | A crisp switch click followed by a brighter bottom-out, like a tactile mechanical keyboard. |
 | **Minimal** | Very short, quiet tonal ticks; about 3 dB quieter. |
+| **Typewriter** | A hard type-bar strike with a metallic ring; Enter rings the carriage-return bell. |
+| **Bubble** | Soft, rounded pops that sweep upwards, like bubbles. |
+| **Wood** | Hollow wooden-block knocks with a warm, marimba-like overtone. |
+| **Retro** | Short square-wave beeps, like an early home computer; a little quieter. |
 
 Change it in the window or from the tray menu. You can also [add your own](#adding-a-sound-profile).
 
@@ -305,7 +310,7 @@ immutable snapshots to the dispatcher and mixer and saves the file shortly after
 | `  Interop/NativeMethods.cs` | All Win32 calls, source-generated with `[LibraryImport]` |
 | `  SelfTest/` | `Clickable.exe --self-test report.json`, used by CI on real Windows |
 | `  AppController.cs` | Creates and connects every component; applies settings; orderly shutdown |
-| `  Assets/` | Icon and the three built-in sound profiles |
+| `  Assets/` | Icon and the seven built-in sound profiles |
 | `tests/Clickable.Core.Tests/` | xUnit tests for everything in Core, plus checks on the shipped sound files |
 | `tools/Clickable.AssetGenerator/` | Synthesises all sounds and draws the icon (deterministic) |
 | `installer/Clickable.iss` | Inno Setup script |

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "typewriter",
+  "name": "Typewriter",
+  "description": "Hard type-bar strikes with a metallic ring. Enter rings the carriage bell.",
+  "gainDb": -1,
+  "sounds": {
+    "Typing": {
+      "files": [
+        "typing-1.wav",
+        "typing-2.wav",
+        "typing-3.wav",
+        "typing-4.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Enter": {
+      "files": [
+        "enter.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Space": {
+      "files": [
+        "space.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Backspace": {
+      "files": [
+        "backspace.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Delete": {
+      "files": [
+        "delete.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Tab": {
+      "files": [
+        "tab.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Escape": {
+      "files": [
+        "escape.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "CapsLockOn": {
+      "files": [
+        "caps-lock-on.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "CapsLockOff": {
+      "files": [
+        "caps-lock-off.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Shift": {
+      "files": [
+        "shift.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Ctrl": {
+      "files": [
+        "ctrl.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Alt": {
+      "files": [
+        "alt.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "Windows": {
+      "files": [
+        "windows.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "ArrowUp": {
+      "files": [
+        "arrow-up.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "ArrowDown": {
+      "files": [
+        "arrow-down.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0
+    },
+    "ArrowLeft": {
+      "files": [
+        "arrow-left.wav"
+      ],
+      "gainDb": 0,
+      "pan": -0.45
+    },
+    "ArrowRight": {
+      "files": [
+        "arrow-right.wav"
+      ],
+      "gainDb": 0,
+      "pan": 0.45
+    }
+  }
+}

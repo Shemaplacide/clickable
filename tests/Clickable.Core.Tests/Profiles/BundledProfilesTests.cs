@@ -14,16 +14,20 @@ public class BundledProfilesTests
     private static readonly string SoundsRoot = Path.Combine(FindRepositoryRoot(), "src", "Clickable.App", "Assets", "Sounds");
 
     [Fact]
-    public void Three_built_in_profiles_are_present()
+    public void Seven_built_in_profiles_are_present()
     {
         IReadOnlyList<SoundProfileInfo> profiles = SoundProfileLoader.Discover(SoundsRoot, null);
-        Assert.Equal(new[] { "mechanical", "minimal", "soft" }, profiles.Select(p => p.Id).Order());
+        Assert.Equal(new[] { "bubble", "mechanical", "minimal", "retro", "soft", "typewriter", "wood" }, profiles.Select(p => p.Id).Order());
     }
 
     [Theory]
     [InlineData("soft")]
     [InlineData("mechanical")]
     [InlineData("minimal")]
+    [InlineData("typewriter")]
+    [InlineData("bubble")]
+    [InlineData("wood")]
+    [InlineData("retro")]
     public void Profile_defines_every_slot_with_valid_short_files(string id)
     {
         SoundProfileInfo info = SoundProfileLoader.Discover(SoundsRoot, null).Single(p => p.Id == id);

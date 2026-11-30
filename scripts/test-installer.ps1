@@ -42,7 +42,7 @@ function Get-ClickableProcessCount { @(Get-Process -Name 'Clickable' -ErrorActio
 # 1. Fresh per-user install (no administrator rights requested).
 Check 'Install exits with code 0' ((Install-Clickable 'install.log') -eq 0)
 Check 'Clickable.exe installed under %LOCALAPPDATA%\Programs' (Test-Path $exe)
-Check 'Built-in sound profiles installed' ((Get-ChildItem (Join-Path $installDir 'Assets\Sounds') -Directory).Count -eq 3)
+Check 'Built-in sound profiles installed' ((Get-ChildItem (Join-Path $installDir 'Assets\Sounds') -Directory).Count -eq 7)
 Check 'Start menu shortcut created' (Test-Path $startMenuShortcut)
 $entry = Get-ItemProperty $uninstallKey -ErrorAction SilentlyContinue
 Check 'Listed in Installed apps (HKCU uninstall entry)' ($null -ne $entry)

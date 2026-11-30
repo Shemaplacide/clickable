@@ -5,7 +5,7 @@ recorded, sampled, downloaded, or derived from third-party sound packs, fonts, o
 
 | Asset | Location | How it was made | License |
 |---|---|---|---|
-| Soft, Mechanical and Minimal key sounds (WAV, 48 kHz, 16-bit mono) | `src/Clickable.App/Assets/Sounds/<profile>/` | Synthesised by `tools/Clickable.AssetGenerator` (filtered noise bursts plus decaying sine resonances; see `SoundDesigns.cs`) | MIT, same as the repository ([LICENSE](../LICENSE)) |
+| Soft, Mechanical, Minimal, Typewriter, Bubble, Wood and Retro key sounds (WAV, 48 kHz, 16-bit mono) | `src/Clickable.App/Assets/Sounds/<profile>/` | Synthesised by `tools/Clickable.AssetGenerator` (filtered noise bursts plus decaying sine resonances; see `SoundDesigns.cs`) | MIT, same as the repository ([LICENSE](../LICENSE)) |
 | Sound profile manifests (`profile.json`) | same folders | Written by the generator | MIT |
 | Application icon (`Clickable.ico`, `Clickable.png`) | `src/Clickable.App/Assets/` | Drawn by `tools/Clickable.AssetGenerator/IconRenderer.cs` with signed-distance shapes | MIT |
 | README icon | `docs/images/clickable-icon.png` | Same renderer | MIT |
@@ -18,7 +18,7 @@ The generator is deterministic: running it again produces byte-identical files.
 dotnet run --project tools/Clickable.AssetGenerator
 ```
 
-Run it from the repository root. It rewrites the three built-in profile folders and the icon files.
+Run it from the repository root. It rewrites the seven built-in profile folders and the icon files.
 
 ## Sound design notes
 
