@@ -7,7 +7,7 @@ using System.IO.Compression;
 namespace Clickable.AssetGenerator;
 
 /// <summary>
-/// Draws the Clickable icon — a white keycap with a sound wave on an indigo tile — using signed distance
+/// Draws the Clickable icon — a white keyboard with a musical note above it, on an indigo tile — using signed distance
 /// functions and 4×4 supersampling, then writes a multi-size .ico and a .png. No image library is needed.
 /// </summary>
 internal static class IconRenderer
@@ -95,6 +95,10 @@ internal static class IconRenderer
     }
 
     /// <summary>Colour of the icon at (u, v) in [0,1]². Layers are composited back to front.</summary>
+    /// <remarks>
+    /// The picture says what the app does: a small keyboard with a musical note above it. Small sizes drop
+    /// detail (fewer, larger keys and a bolder note) so the shapes stay readable at 16 px in the tray.
+    /// </remarks>
     private static (double R, double G, double B, double A) Shade(double u, double v, bool detailed)
     {
         // Indigo tile with a soft vertical gradient.
@@ -104,35 +108,101 @@ internal static class IconRenderer
         }
 
         (double r, double g, double b) = Mix((0.38, 0.45, 1.0), (0.42, 0.27, 0.93), v);
+        (double keyR, double keyG, double keyB) = (0.36, 0.33, 0.88); // key gaps, same family as the tile
 
-        // Keycap side (a darker lip below the cap gives it depth).
-        if (RoundedBox(u, v, 0.5, 0.56, 0.3, 0.27, 0.12) <= 0)
+        // A musical note above the keyboard: "this keyboard makes sound". (Arcs read as a Wi-Fi symbol.)
+        if (InEighthNote(u, v, detailed))
+        {
+            (r, g, b) = (1.0, 1.0, 1.0);
+        }
+
+        // Keyboard body: white, with a darker lip underneath for depth.
+        double top = detailed ? 0.55 : 0.58;
+        double bottom = 0.84;
+        double half = (bottom - top) / 2;
+        if (RoundedBox(u, v, 0.5, top + half + 0.025, 0.36, half, 0.07) <= 0)
         {
             (r, g, b) = (0.80, 0.82, 0.95);
         }
 
-        // Keycap top.
-        if (RoundedBox(u, v, 0.5, 0.49, 0.3, 0.26, 0.12) <= 0)
+        if (RoundedBox(u, v, 0.5, top + half, 0.36, half, 0.07) <= 0)
         {
             (r, g, b) = (1.0, 1.0, 1.0);
 
-            // Sound wave: a dot and one (or two, when there is room) arcs.
-            (double wr, double wg, double wb) = (0.33, 0.30, 0.90);
-            double cx = 0.38, cy = 0.49;
-            double dx = u - cx, dy = v - cy;
-            double distance = Math.Sqrt((dx * dx) + (dy * dy));
-            double angle = Math.Atan2(dy, dx);
-            bool inArcSector = Math.Abs(angle) < 0.85;
-            bool dot = distance < (detailed ? 0.055 : 0.075);
-            bool arc1 = inArcSector && Math.Abs(distance - (detailed ? 0.14 : 0.17)) < (detailed ? 0.03 : 0.045);
-            bool arc2 = detailed && inArcSector && Math.Abs(distance - 0.235) < 0.03;
-            if (dot || arc1 || arc2)
+            // Keys: rows of small rounded squares and a wide space bar, drawn as indigo gaps on white.
+            int rows = detailed ? 2 : 1;
+            int columns = detailed ? 6 : 4;
+            double left = 0.18, right = 0.82;
+            double pitch = (right - left) / columns;
+            double rowHeight = (bottom - top - 0.06) / (rows + 1);
+            for (int row = 0; row < rows; row++)
             {
-                (r, g, b) = (wr, wg, wb);
+                double rowCentre = top + 0.03 + (rowHeight * (row + 0.5));
+                double offset = row % 2 == 1 ? pitch * 0.25 : 0;
+                for (int column = 0; column < columns; column++)
+                {
+                    double keyCentre = left + offset + (pitch * (column + 0.5));
+                    if (keyCentre + (pitch * 0.3) > right + 0.01)
+                    {
+                        continue;
+                    }
+
+                    if (RoundedBox(u, v, keyCentre, rowCentre, pitch * 0.32, rowHeight * 0.32, 0.012) <= 0)
+                    {
+                        (r, g, b) = (keyR, keyG, keyB);
+                    }
+                }
+            }
+
+            double spaceCentre = top + 0.03 + (rowHeight * (rows + 0.5));
+            if (RoundedBox(u, v, 0.5, spaceCentre, 0.17, rowHeight * 0.3, 0.012) <= 0)
+            {
+                (r, g, b) = (keyR, keyG, keyB);
             }
         }
 
         return (r, g, b, 1);
+    }
+
+    /// <summary>True inside an eighth note (♪): a tilted oval head, a stem and a flag.</summary>
+    private static bool InEighthNote(double u, double v, bool detailed)
+    {
+        double scale = detailed ? 1.0 : 1.15;
+        double headX = 0.45, headY = detailed ? 0.43 : 0.45;
+
+        // Head: an ellipse tilted by about 20 degrees, like engraved music.
+        const double Tilt = -0.35;
+        double dx = u - headX, dy = v - headY;
+        double rx = (dx * Math.Cos(Tilt)) + (dy * Math.Sin(Tilt));
+        double ry = (-dx * Math.Sin(Tilt)) + (dy * Math.Cos(Tilt));
+        double a = 0.085 * scale, b = 0.062 * scale;
+        if (((rx * rx) / (a * a)) + ((ry * ry) / (b * b)) <= 1)
+        {
+            return true;
+        }
+
+        // Stem: rises from the right side of the head.
+        double stemWidth = 0.034 * scale;
+        double stemRight = headX + (0.078 * scale);
+        double stemLeft = stemRight - stemWidth;
+        double stemTop = 0.12;
+        if (u >= stemLeft && u <= stemRight && v >= stemTop && v <= headY)
+        {
+            return true;
+        }
+
+        // Flag: a thick band sweeping down and to the right from the top of the stem.
+        double fx = u - stemLeft;
+        if (fx >= 0 && fx <= 0.15)
+        {
+            double centre = stemTop + (0.05 * scale) + (0.9 * fx) - (2.2 * fx * fx);
+            if (Math.Abs(v - centre) <= 0.045 * scale * (1 - (fx / 0.25)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Signed distance to a rounded rectangle centred at (cx, cy) with half-size (hx, hy).</summary>
